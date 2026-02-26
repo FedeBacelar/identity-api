@@ -1,6 +1,7 @@
-package com.fede.identity.api.repository;
+package com.fede.identity.api.infrastructure.repository;
 
-import com.fede.identity.api.domain.User;
+import com.fede.identity.api.application.port.UserRepository;
+import com.fede.identity.api.domain.user.User;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;

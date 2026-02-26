@@ -1,11 +1,10 @@
-package com.fede.identity.api.service;
+package com.fede.identity.api.application.usecase;
 
-import com.fede.identity.api.domain.User;
+import com.fede.identity.api.domain.user.User;
 import com.fede.identity.api.exception.ResourceNotFoundException;
-import com.fede.identity.api.repository.UserRepository;
+import com.fede.identity.api.application.port.UserRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 

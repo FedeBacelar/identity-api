@@ -1,249 +1,120 @@
-# Architecture – Capas de la API REST
+# Identity API
 
-## 🎯 Objetivo
+API REST desarrollada con Spring Boot siguiendo principios de Clean Architecture.
 
-Definir una arquitectura clara, simple y profesional para una API REST en Spring Boot, incluso cuando el proyecto todavía no tenga base de datos.
-
-La meta es separar responsabilidades correctamente desde el inicio, evitando acoplamientos innecesarios y facilitando la escalabilidad futura (base de datos, seguridad, microservicios, etc.).
+El objetivo del proyecto es aprender y aplicar buenas prácticas reales de arquitectura, separación de capas, inversión de dependencias y diseño orientado a dominio, antes de incorporar persistencia real o seguridad.
 
 ---
 
-# 🧱 Estructura General
+# Estado actual del proyecto
+
+La aplicación actualmente:
+
+* Expone endpoints REST para gestión de usuarios
+* Implementa validaciones con Bean Validation
+* Maneja errores de forma centralizada
+* Utiliza UUID como identificador
+* Implementa persistencia en memoria
+* Aplica Clean Architecture básica
+
+No utiliza base de datos ni JPA en esta etapa.
+
+---
+
+# Estructura del proyecto (Clean Architecture)
 
 ```
 com.fede.identity
- ├── controller
- ├── service
- ├── domain
- ├── dto
- ├── exception
- └── config
-```
-
-Cada capa tiene una responsabilidad específica. Ninguna capa debe invadir responsabilidades de otra.
-
----
-
-# 1️⃣ Controller Layer
-
-📂 `controller`
-
-## Responsabilidad
-
-Es la capa HTTP.
-Se encarga exclusivamente de:
-
-* Recibir requests (GET, POST, PUT, DELETE)
-* Mapear rutas
-* Convertir JSON a objetos
-* Delegar la lógica al Service
-* Devolver respuestas HTTP con códigos correctos
-
-## Qué NO debe hacer
-
-* No contiene lógica de negocio
-* No accede directamente a base de datos
-* No contiene reglas complejas
-
-## Concepto clave
-
-El Controller es un traductor entre el mundo HTTP y la lógica interna del sistema.
-
-Flujo:
-
-```
-HTTP Request → Controller → Service
-Service → Controller → HTTP Response
+│
+├── domain
+│   └── user
+│        └── User.java
+│
+├── application
+│   ├── port
+│   │     └── UserRepository.java
+│   └── usecase
+│         └── UserService.java
+│
+├── infrastructure
+│   └── repository
+│         └── InMemoryUserRepository.java
+│
+├── interfaces
+│   └── rest
+│         └── UserController.java
+│
+├── dto
+├── mapper
+├── exception
+└── config
 ```
 
 ---
 
-# 2️⃣ Service Layer
+# Descripción de capas
 
-📂 `service`
+## Domain
 
-## Responsabilidad
+Contiene el modelo de negocio puro.
+No depende de Spring ni de frameworks.
+Protege su estado mediante encapsulamiento y factory methods.
 
-Contiene la lógica de negocio.
+## Application
 
-Se encarga de:
+Define los casos de uso y los contratos necesarios (ports).
+Depende únicamente del dominio.
 
-* Aplicar reglas
-* Validar estados
-* Coordinar operaciones
-* Orquestar acciones
+## Infrastructure
 
-## Qué NO debe hacer
+Implementa los contratos definidos por la aplicación.
+Contiene detalles técnicos (en este caso, repositorio en memoria).
 
-* No conoce HTTP
-* No devuelve ResponseEntity
-* No maneja detalles de transporte
+## Interfaces
 
-## Concepto clave
-
-El Service representa el corazón del sistema.
-
-Debe poder funcionar aunque mañana cambie HTTP por otro protocolo.
+Expone la aplicación al mundo exterior.
+Actualmente implementado mediante REST Controllers.
 
 ---
 
-# 3️⃣ Domain Layer
+# Principios aplicados
 
-📂 `domain`
-
-## Responsabilidad
-
-Representa el dominio del sistema.
-
-Son las entidades internas que describen el negocio.
-
-Ejemplo conceptual:
-
-* User
-* Role
-* Permission
-
-## Concepto clave
-
-El Domain representa cómo el sistema entiende sus datos internamente.
-
-No necesariamente coincide con cómo se exponen por API.
+* Separación de responsabilidades
+* Inversión de dependencias
+* Dominio desacoplado de infraestructura
+* Validaciones en capa de entrada
+* Manejo centralizado de excepciones
 
 ---
 
-# 4️⃣ DTO Layer
+# Próximos pasos (roadmap)
 
-📂 `dto`
-
-## Responsabilidad
-
-Define los objetos que viajan por HTTP.
-
-DTO significa Data Transfer Object.
-
-Se usan para:
-
-* Requests (CreateUserRequest)
-* Responses (UserResponse)
-
-## ¿Por qué no usar el Domain directamente?
-
-Porque:
-
-* Evita exponer estructura interna
-* Permite controlar qué campos se devuelven
-* Reduce acoplamiento
-* Facilita versionado futuro
-
-## Concepto clave
-
-Domain = dominio interno
-DTO = contrato externo
+1. Testing unitario y de integración
+2. Mejora del dominio con Value Objects
+3. Persistencia real con JPA manteniendo el dominio limpio
+4. Seguridad con Spring Security
 
 ---
 
-# 5️⃣ Exception Layer
+# Ejecución
 
-📂 `exception`
+Requisitos:
 
-## Responsabilidad
+* Java 21
+* Maven
 
-Centralizar el manejo de errores.
-
-Permite:
-
-* Definir excepciones propias
-* Traducir errores internos a respuestas HTTP claras
-* Mantener control del formato de error
-
-## Beneficio
-
-Evita repetir try/catch en cada Controller.
-
-Mejora:
-
-* Legibilidad
-* Mantenibilidad
-* Consistencia
-
----
-
-# 6️⃣ Config Layer
-
-📂 `config`
-
-## Responsabilidad
-
-Configuraciones del sistema.
-
-Ejemplos:
-
-* Configuración CORS
-* Beans personalizados
-* Configuración futura de seguridad
-* Serialización personalizada
-
-## Concepto clave
-
-Separar configuración de lógica.
-
----
-
-# 🔁 Flujo Completo de una Request
+Comando:
 
 ```
-Cliente
-   ↓
-Controller
-   ↓
-Service
-   ↓
-Domain
-   ↓
-Service
-   ↓
-Controller
-   ↓
-Response DTO
-   ↓
-Cliente
+mvn spring-boot:run
+```
+
+La aplicación levanta por defecto en:
+
+```
+http://localhost:8080
 ```
 
 ---
 
-# 📐 Principios Aplicados
-
-## 1. Separación de responsabilidades
-
-Cada capa hace una sola cosa.
-
-## 2. Bajo acoplamiento
-
-Las capas dependen solo de lo necesario.
-
-## 3. Escalabilidad
-
-Se puede agregar:
-
-* Base de datos
-* Seguridad
-* Microservicios
-* Mensajería
-
-Sin romper la arquitectura.
-
-## 4. Testabilidad
-
-El Service puede testearse sin levantar servidor web.
-
----
-
-# 🚀 Conclusión
-
-Aunque el proyecto empiece sin base de datos ni seguridad, la arquitectura ya está preparada para crecer.
-
-Primero se entiende el flujo HTTP y la separación de capas.
-Después se agregan tecnologías.
-
-La arquitectura no depende de la base de datos.
-La base de datos depende de la arquitectura.
+Proyecto en evolución con foco en aprendizaje de arquitectura profesional.

@@ -1,6 +1,6 @@
 package com.fede.identity.api.mapper;
 
-import com.fede.identity.api.domain.User;
+import com.fede.identity.api.domain.user.User;
 import com.fede.identity.api.dto.UserResponse;
 
 public class UserMapper {

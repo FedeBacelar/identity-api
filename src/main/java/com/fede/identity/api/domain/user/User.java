@@ -1,4 +1,4 @@
-package com.fede.identity.api.domain;
+package com.fede.identity.api.domain.user;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

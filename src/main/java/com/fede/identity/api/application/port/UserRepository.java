@@ -1,6 +1,6 @@
-package com.fede.identity.api.repository;
+package com.fede.identity.api.application.port;
 
-import com.fede.identity.api.domain.User;
+import com.fede.identity.api.domain.user.User;
 
 import java.util.List;
 import java.util.Optional;

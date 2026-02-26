@@ -1,11 +1,11 @@
-package com.fede.identity.api.controller;
+package com.fede.identity.api.interfaces.rest;
 
-import com.fede.identity.api.domain.User;
+import com.fede.identity.api.domain.user.User;
 import com.fede.identity.api.dto.CreateUserRequest;
 import com.fede.identity.api.dto.UpdateUserRequest;
 import com.fede.identity.api.dto.UserResponse;
 import com.fede.identity.api.mapper.UserMapper;
-import com.fede.identity.api.service.UserService;
+import com.fede.identity.api.application.usecase.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
